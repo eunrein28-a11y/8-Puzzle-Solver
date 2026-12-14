@@ -24,6 +24,19 @@ public class Board {
     public Board(int[][] tiles) {
         // TODO (Step B1): save n, and COPY the tiles into your own new array.
         //                 Do not just write this.tiles = tiles: the caller could change it later.
+        this.n = tiles.length;
+        this.tiles = new int[n][n];
+        for(int i = 0; i < n; i++){
+            for(int j = 0; j < n; j++){
+                this.tiles[i][j] = tiles[i][j];
+                int rightSpot = n * i + j;
+                int tile = tiles[i][j] - 1;
+                if(tile != -1 && tile != rightSpot){
+                    hamming++;
+                    manhattan += Math.abs(tile - (tile / n)) + Math.abs(tile - (tile % n));
+                }
+            }
+        }
         // TODO (Step B2): while you copy, add up hamming and manhattan.
         //                 Skip the blank (0): it is not a tile.
     }
@@ -36,24 +49,31 @@ public class Board {
      */
     @Override
     public String toString() {
+        String str = "" + n;
         // TODO (Step B1): build the string with a StringBuilder.
         //                 Tip: String.format("%2d ", tile) lines the numbers up.
-        return "";
+        for(int[] r : tiles){
+            str += "\n";
+            for(int t : r){
+                str += " " + t;
+            }
+        }
+        return str;
     }
 
     /** The board size n. */
     public int dimension() {
-        return 0;   // TODO (Step B1)
+        return n;   // TODO (Step B1)
     }
 
     /** Number of tiles out of place (the blank does not count). */
     public int hamming() {
-        return -1;  // TODO (Step B2): return the value you calculated in the constructor
+        return hamming;  // TODO (Step B2): return the value you calculated in the constructor
     }
 
     /** Sum, over all tiles, of the rows + columns each tile is away from its goal spot. */
     public int manhattan() {
-        return -1;  // TODO (Step B2): return the value you calculated in the constructor
+        return manhattan;  // TODO (Step B2): return the value you calculated in the constructor
     }
 
     /** Is this the goal board? */
