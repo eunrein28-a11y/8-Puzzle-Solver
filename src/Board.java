@@ -33,7 +33,7 @@ public class Board {
                 int tile = tiles[i][j] - 1;
                 if(tile != -1 && tile != rightSpot){
                     hamming++;
-                    manhattan += Math.abs(tile - (tile / n)) + Math.abs(tile - (tile % n));
+                    manhattan += Math.abs(tile / n - (rightSpot / n)) + Math.abs(tile % n - (rightSpot % n));
                 }
             }
         }
