@@ -1,3 +1,5 @@
+import java.util.ArrayList;
+
 /**
  * One n-by-n slider-puzzle board. A Board is IMMUTABLE: once it is built,
  * its tiles never change. neighbors() and twin() build NEW boards.
@@ -78,7 +80,7 @@ public class Board {
 
     /** Is this the goal board? */
     public boolean isGoal() {
-        return false;   // TODO (Step B3). Hint: which distance is 0 exactly at the goal?
+        return hamming == 0;   // TODO (Step B3). Hint: which distance is 0 exactly at the goal?
     }
 
     /** Same size and the same tile in every position? */
@@ -89,7 +91,23 @@ public class Board {
         //   2. if y is null, or y.getClass() != this.getClass(), return false
         //   3. cast y to a Board; different n means not equal
         //   4. compare every tile
-        return false;
+        if(this == y){
+            return true;
+        }
+        if(y == null || y.getClass() != this.getClass()){
+            return false;
+        }
+        if(((Board) y).n != this.n){
+            return false;
+        }
+        for(int i = 0; i < n; i++){
+            for(int j = 0; j < n; j++){
+                if(this.tiles[i][j] != ((Board) y).tiles[i][j]){
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /** Every board one move away: 2, 3 or 4 boards depending on where the blank is. */
@@ -99,14 +117,80 @@ public class Board {
         //   2. for each direction (up, down, left, right) that stays on the board:
         //        copy the tiles, swap the blank with that tile, and add new Board(copy) to a list
         //   3. return the list (a java.util.ArrayList<Board> is an Iterable<Board>)
-        return null;
+        int[] xy = findBlank();
+        ArrayList<Board> boards = new ArrayList<>();
+        if(isValid(xy[0] + 1, xy[1])){
+            int[][] newBoard = makeCopy(tiles);
+            newBoard[xy[0]][xy[1]] = newBoard[xy[0] + 1][xy[1]];
+            newBoard[xy[0] + 1][xy[1]] = 0;
+            boards.add(new Board(newBoard));
+        }
+        if(isValid(xy[0] - 1, xy[1])){
+            int[][] newBoard = makeCopy(tiles);
+            newBoard[xy[0]][xy[1]] = newBoard[xy[0] - 1][xy[1]];
+            newBoard[xy[0] - 1][xy[1]] = 0;
+            boards.add(new Board(newBoard));
+        }
+        if(isValid(xy[0], xy[1] + 1)){
+            int[][] newBoard = makeCopy(tiles);
+            newBoard[xy[0]][xy[1]] = newBoard[xy[0]][xy[1] + 1];
+            newBoard[xy[0]][xy[1] + 1] = 0;
+            boards.add(new Board(newBoard));
+        }
+        if(isValid(xy[0], xy[1] - 1)){
+            int[][] newBoard = makeCopy(tiles);
+            newBoard[xy[0]][xy[1]] = newBoard[xy[0]][xy[1] - 1];
+            newBoard[xy[0]][xy[1] - 1] = 0;
+            boards.add(new Board(newBoard));
+        }
+        return boards;
+    }
+
+    private int[] findBlank(){
+        int[] blank = new int[2];
+        for(int i = 0; i < n; i++){
+            for(int j = 0; j < n; j++){
+                if(tiles[i][j] == 0){
+                    blank[0] = i;
+                    blank[1] = j;
+                    return blank;
+                }
+            }
+        }
+        return blank;
+    }
+
+    private boolean isValid(int x, int y){
+        return x > -1 && x < n && y > -1 && y < n;
+    }
+
+    private int[][] makeCopy(int[][] board){
+        int[][] newTiles = new int[n][n];
+        for(int i = 0; i < n; i++){
+            for(int j = 0; j < n; j++){
+                newTiles[i][j] = board[i][j];
+            }
+        }
+        return newTiles;
     }
 
     /** A board made by swapping one pair of tiles (never the blank). */
     public Board twin() {
         // TODO (Step B5): copy the tiles and swap the first two tiles of row 0.
         //                 If the blank is in row 0, use row 1 instead.
-        return null;
+        int[][] newTiles = makeCopy(tiles);
+        int[] xy = findBlank();
+        if(xy[0] == 0){
+            int temp = newTiles[1][0];
+            newTiles[1][0] = newTiles[1][1];
+            newTiles[1][1] = temp;
+        }
+        else{
+            int temp = newTiles[0][0];
+            newTiles[0][0] = newTiles[0][1];
+            newTiles[0][1] = temp;
+        }
+        return new Board(newTiles);
     }
 
     /** Quick check: prints the example board from the assignment page. */

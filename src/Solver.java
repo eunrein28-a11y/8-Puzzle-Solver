@@ -27,19 +27,28 @@ public class Solver {
         SearchNode(Board board, int moves, SearchNode previous) {
             // TODO (Step S1): save the three parameters, then calculate and save
             //                 priority = moves + board.manhattan()
+            this.board = board;
+            this.moves = moves;
+            this.previous = previous;
+            this.priority = moves + board.manhattan();
         }
 
         /** Smaller priority comes out of the MinPQ first. */
         @Override
         public int compareTo(SearchNode that) {
-            return 0;   // TODO (Step S1): compare the priority fields (Integer.compare)
+            return Integer.compare(this.priority, that.priority);   // TODO (Step S1): compare the priority fields (Integer.compare)
         }
     }
 
     /** Run A* search on the initial board. */
     public Solver(Board initial) {
         // TODO (Step S2):
-
+        if(initial == null){
+            throw new IllegalArgumentException("initial cannot be null!");
+        }
+        while(true){
+            
+        }
     }
 
     /** Can the initial board be solved? */
