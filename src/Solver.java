@@ -16,6 +16,8 @@ public class Solver {
 
     // TODO (Step S2): add a field that remembers the goal SearchNode you found
     //                 (it stays null if the puzzle can't be solved).
+    private SearchNode goal;
+    private MinPQ<SearchNode> A;
 
     /** One step of the search: a board, the moves to reach it, and where it came from. */
     private static class SearchNode implements Comparable<SearchNode> {
@@ -47,7 +49,7 @@ public class Solver {
             throw new IllegalArgumentException("initial cannot be null!");
         }
         while(true){
-            
+
         }
     }
 
