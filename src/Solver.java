@@ -2,6 +2,8 @@ import edu.princeton.cs.algs4.In;
 import edu.princeton.cs.algs4.MinPQ;
 import edu.princeton.cs.algs4.StdOut;
 
+import java.util.ArrayList;
+
 /**
  * Solves a slider puzzle with the A* search algorithm.
  *
@@ -17,7 +19,6 @@ public class Solver {
     // TODO (Step S2): add a field that remembers the goal SearchNode you found
     //                 (it stays null if the puzzle can't be solved).
     private SearchNode goal;
-    private MinPQ<SearchNode> A;
 
     /** One step of the search: a board, the moves to reach it, and where it came from. */
     private static class SearchNode implements Comparable<SearchNode> {
@@ -48,25 +49,45 @@ public class Solver {
         if(initial == null){
             throw new IllegalArgumentException("initial cannot be null!");
         }
+        MinPQ<SearchNode> A = new MinPQ<>();
+        A.insert(new SearchNode(initial, 0, null));
         while(true){
-
+            SearchNode old = A.delMin();
+            if(old.board.isGoal()){
+                goal = old;
+                return;
+            }
+            for(Board b : old.board.neighbors()){
+                SearchNode s = new SearchNode(b, old.moves + 1, old);
+                A.insert(s);
+            }
         }
     }
 
     /** Can the initial board be solved? */
     public boolean isSolvable() {
-        return false;   // TODO (Step S2): did you find a goal node?
+        return goal != null;   // TODO (Step S2): did you find a goal node?
     }
 
     /** Fewest moves to solve the initial board, or -1 if it can't be solved. */
     public int moves() {
-        return -1;      // TODO (Step S2): the goal node's moves, or -1
+        return goal.moves;      // TODO (Step S2): the goal node's moves, or -1
     }
 
     /** The boards from the initial board to the goal, in order, or null if unsolvable. */
     public Iterable<Board> solution() {
         // TODO (Step S3): follow the previous links back from the goal node,
-        return null;
+        if(!isSolvable()){
+            return null;
+        }
+        ArrayList<Board> boards = new ArrayList<>();
+        SearchNode current = goal;
+        while(current.previous != null){
+            boards.add(0, current.board);
+            current = current.previous;
+        }
+        boards.add(0, current.board);
+        return boards;
     }
 
     /** Test client from the assignment page. Run it with a puzzle file as the argument. */
