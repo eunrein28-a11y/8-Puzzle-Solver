@@ -50,16 +50,27 @@ public class Solver {
             throw new IllegalArgumentException("initial cannot be null!");
         }
         MinPQ<SearchNode> A = new MinPQ<>();
+        MinPQ<SearchNode> B = new MinPQ<>();
         A.insert(new SearchNode(initial, 0, null));
+        B.insert(new SearchNode(initial.twin(), 0, null));
         while(true){
             SearchNode old = A.delMin();
+            SearchNode bold = B.delMin();
             if(old.board.isGoal()){
                 goal = old;
+                return;
+            }
+            if(bold.board.isGoal()){
+                goal = bold;
                 return;
             }
             for(Board b : old.board.neighbors()){
                 SearchNode s = new SearchNode(b, old.moves + 1, old);
                 A.insert(s);
+            }
+            for(Board b : bold.board.neighbors()){
+                SearchNode s = new SearchNode(b, bold.moves + 1, old);
+                B.insert(s);
             }
         }
     }
